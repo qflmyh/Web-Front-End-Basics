@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电子时钟与日历</title>
+    <style>
+        /* 时钟样式 */
+        #clock {
+            width: 800px;
+            font-size: 80px;
+            font-weight: bold;
+            color: red;
+            text-align: center;
+            margin: 20px auto;
+            overflow: hidden; /* 清除内部浮动 */
+        }
+        .box1 {
+            margin-right: 10px;
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            float: left;
+            border: gray 1px solid;
+            overflow: hidden;
+        }
+        .box2 {
+            width: 30px;
+            float: left;
+            margin-right: 10px;
+            height: 100px;
+            line-height: 100px; /* 垂直居中冒号 */
+        }
+
+        /* 日历样式 */
+        .calendar-container {
+            width: 400px;
+            margin: 20px auto;
+        }
+        .calendar-control {
+            overflow: hidden; /* 清除按钮浮动 */
+            margin-bottom: 10px;
+        }
+        button {
+            width: 25%;
+            float: left;
+            height: 40px;
+        }
+        #month {
+            width: 50%;
+            float: left;
+            text-align: center;
+            line-height: 40px;
+        }
+        .weekdays, .days {
+            overflow: hidden; /* 清除日期浮动 */
+        }
+        .everyday {
+            width: 14%;
+            float: left;
+            text-align: center;
+            margin: 5px 0;
+        }
+        /* 通用样式 */
+        h3 {
+            text-align: center;
+        }
+        hr {
+            width: 80%;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body onload="init()">
+    <h3>电子时钟与日历</h3>
+    <hr>
+    
+    <!-- 电子时钟区域 -->
+    <div id="clock">
+        <div class="box1" id="h"></div>
+        <div class="box2">:</div>
+        <div class="box1" id="m"></div>
+        <div class="box2">:</div>
+        <div class="box1" id="s"></div>
+    </div>
+
+    <!-- 电子日历区域 -->
+    <div class="calendar-container">
+        <!-- 状态栏 -->
+        <div class="calendar-control">
+            <button onclick="lastMonth()">上个月</button>
+            <div id="month"></div>
+            <button onclick="nextMonth()">下个月</button>
+        </div>
+        <!-- 显示星期几 -->
+        <div class="weekdays">
+            <div class="everyday">日</div>
+            <div class="everyday">一</div>
+            <div class="everyday">二</div>
+            <div class="everyday">三</div>
+            <div class="everyday">四</div>
+            <div class="everyday">五</div>
+            <div class="everyday">六</div>
+        </div>
+        <!-- 显示当前月份每天的日期 -->
+        <div class="days" id="day"></div>
+    </div>
+
+    <script>
+        // 时钟相关变量和函数
+        let hour = document.getElementById("h");
+        let minute = document.getElementById("m");
+        let second = document.getElementById("s");
+
+        function getCurrentTime() {
+            let date = new Date();
+            let h = date.getHours();
+            let m = date.getMinutes();
+            let s = date.getSeconds();
+            
+            // 补零处理
+            h = h < 10 ? "0" + h : h;
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            
+            hour.innerHTML = h;
+            minute.innerHTML = m;
+            second.innerHTML = s;
+        }
+
+        // 日历相关变量和函数
+        let today = new Date();
+        let year = today.getFullYear();
+        let month = today.getMonth() + 1; // 月份从0开始计数
+        let day = today.getDate();
+        let allday = 0; // 当前月份总天数
+
+        function showMonth() {
+            document.getElementById("month").innerHTML = `${year}年${month}月`;
+        }
+
+        function count() {
+            if (month !== 2) {
+                allday = [4, 6, 9, 11].includes(month) ? 30 : 31;
+            } else {
+                // 判断闰年
+                allday = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0) ? 29 : 28;
+            }
+        }
+
+        function showDate() {
+            showMonth();
+            count();
+            let firstdate = new Date(year, month - 1, 1);
+            let xiqi = firstdate.getDay(); // 当月第一天是星期几
+            
+            let daterow = document.getElementById("day");
+            daterow.innerHTML = "";
+            
+            // 填充空白
+            for (let i = 0; i < xiqi; i++) {
+                let dayElement = document.createElement("div");
+                dayElement.className = "everyday";
+                daterow.appendChild(dayElement);
+            }
+            
+            // 填充日期
+            for (let j = 1; j <= allday; j++) {
+                let dayElement = document.createElement("div");
+                dayElement.className = "everyday";
+                dayElement.innerHTML = j;
+                // 标记今天
+                if (j === day && year === today.getFullYear() && month === today.getMonth() + 1) {
+                    dayElement.style.color = "red";
+                }
+                daterow.appendChild(dayElement);
+            }
+        }
+
+        function lastMonth() {
+            month > 1 ? month-- : (month = 12, year--);
+            showDate();
+        }
+
+        function nextMonth() {
+            month < 12 ? month++ : (month = 1, year++);
+            showDate();
+        }
+
+        // 初始化函数
+        function init() {
+            getCurrentTime();
+            setInterval(getCurrentTime, 1000);
+            showDate();
+        }
+    </script>
+</body>
+</html>

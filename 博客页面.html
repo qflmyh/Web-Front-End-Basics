@@ -1,0 +1,124 @@
+<!-- 选中Ctrl + /变注释 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技术导航网站</title>
+    <style>
+        *{
+            box-sizing: border-box;
+        }
+        body{
+            font-family: 'Arial';
+            margin: 0;
+        }
+        /* 标题 */
+        .header{
+            padding: 20px;
+            /* 使文字居中 */
+            text-align: center;
+            background: #1abc9c;
+            color:white;
+        }
+        /* 标题字体放大 */
+        .header h1{
+            font-size: 50px;
+        }
+        .header p1{
+            font-size: 40px;
+        }
+            /* <!-- 导航栏 --> */
+        .navbar{
+            overflow: hidden;
+            background-color: #333;
+        }
+        .navbar a{
+            float:left;
+            display:block;
+            color:white;
+            text-align: center;
+            padding: 14px 20px;
+            font-size: 15px;
+        }
+                /* 列容器 */
+        .row {
+            height: 1000px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* 边栏 - 占30%宽度 */
+        .side {
+            flex: 30%;
+            background-color: #f1f1f1;
+            padding: 20px;
+        }
+
+        /* 主要内容区域 - 占70%宽度 */
+        .main {
+            flex: 70%;
+            background-color: white;
+            padding: 20px;
+        }
+        /*图片 */
+        .fakeimg {
+            background-color: #aaa;
+            width: 30%;
+            padding: 20px;
+        }
+        /* 底部 */
+        .footer{
+            padding: 20px;
+            text-align: center;
+            background: #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>main-title</h1>
+        <p>sub-title</p>
+    </div>
+    <div class="navbar">
+        <a href="#">l1</a>
+        <a href="#">l2</a>
+        <a href="#">l3</a>
+    </div>
+    <div class="row">
+        <div class="side">
+            <h2>about me</h2>
+            <h5>my picture</h5>
+            <div class="fakeimg">picture</div>
+            <div class="fakeimg">picture</div>
+            <div class="fakeimg">picture</div>
+            <div class="fakeimg">picture</div>
+        </div>
+
+        <div class="main">
+            <h2>title</h2>
+            <div class="fakeimg">picture</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <h2>bottom content</h2>
+    </div>
+
+    <script>
+        const navbarLinks = document.querySelectorAll('.navbar a');
+        navbarLinks.forEach(link => {
+            //鼠标进入
+            link.addEventListener('mouseenter',function(){
+                this.style.backgroundColor = '#ddd';
+                this.style.fontSize = "20px";
+            });
+            //鼠标离开
+            link.addEventListener('mouseleave',function(){
+                this.style.backgroundColor = '#333';
+                this.style.fontSize = "15px"
+            });
+        });
+    </script>
+</body>
+</html>

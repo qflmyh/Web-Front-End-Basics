@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自然的震撼瞬间</title>
+    <style>
+        /* 全局基础设置 */
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;/* 确保边框/内边距不影响元素宽度 */
+        }
+        body{
+             font-family: 'Arial',sans-serif;/*为元素指定优先使用的字体 */
+             display: flex;/*水平居中容器*/
+             align-items: center;/*flex容器垂直方向元素居中对齐*/
+             justify-content: center;/*flex容器水平方向元素居中对齐*/
+             height: 100vh;/* 让body占满视口高度 */
+             overflow: hidden;/* 隐藏页面滚动条 */
+             background-color: hsla(0, 0%, 0%, 0.119);
+            }
+        /* 卡片容器：控制卡片布局 */
+        .container{
+            display: flex; /* 卡片横向排列 */
+            width: 90vw;/* 容器宽度占视口90%，适配不同屏幕 */
+            gap: 10px;/* 卡片之间的间距 */
+        }
+        /* 卡片基础样式 */
+        .panel{
+            background-size: cover;/* 背景图覆盖卡片 */
+            background-position: center;/* 背景图居中显示 */
+            background-repeat: no-repeat;/* 禁止背景图重复 */
+            height: 80vh;/* 卡片高度占视口80% */
+            border-radius: 50px;/* 圆角效果，增强视觉感 */
+            color: white;
+            cursor: pointer;/* 鼠标悬浮时显示“指针”，提示可点击 */
+            flex: 0.5;/* 未选中卡片的基础宽度比例 */
+            position: relative;/* 为文字定位做准备 */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); /* 卡片阴影，增强层次感 */
+        }
+        /* 卡片文字样式 */
+        .panel h3 {
+            font-size: 24px; /* 文字大小为24像素 */
+            position: absolute; /* 开启绝对定位，相对于父元素(.panel)定位 */
+            bottom: 30px; /* 距离父元素底部30像素 */
+            left: 30px; /* 距离父元素左侧30像素 */
+            opacity: 0; /* 初始透明度为0（完全透明，隐藏状态） */
+            /* 透明度变化动画：0.3秒时长，缓入效果，延迟0.4秒执行 */
+            transition: opacity 0.3s ease-in 0.4s; 
+            /* 文字阴影：水平2px、垂直2px、模糊4px、黑色半透明 */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8); 
+        }
+         /* 选中卡片的样式 */
+        .panel.active {
+            flex: 5; /* 选中卡片宽度比例放大，占主要视觉区域 */
+        }
+
+        /* 选中卡片的文字显示 */
+        .panel.active h3 {
+            opacity: 1; /* 文字显示 */
+        }
+    </style> 
+</head>
+<body>
+    <!-- 卡片容器 -->
+    <div class="container">
+        <div class="panel active" style="background-image: url('https://img95.699pic.com/photo/60021/5262.jpg_wh300.jpg!/fh/300/quality/90')">
+            <h3>火山</h3>
+        </div>
+        <div class="panel" style="background-image: url('https://ts3.tc.mm.bing.net/th/id/OIP-C.dR2MTeOuggOIHckwBXiumwHaEK?rs=1&pid=ImgDetMain&o=7&rm=3')">
+            <h3>海洋</h3>
+        </div>
+        <div class="panel" style="background-image: url('https://ts2.tc.mm.bing.net/th/id/OIP-C.I3w-6R4kG5R-VdQwPBDORQHaE3?rs=1&pid=ImgDetMain&o=7&rm=3')">
+            <h3>森林</h3>
+        </div>
+        <div class="panel" style="background-image: url('https://ts1.tc.mm.bing.net/th/id/R-C.450c6bdc00ec973acbd8fb60f7b9feb2?rik=pDUnr7%2bXJ7jLyw&riu=http%3a%2f%2fn.sinaimg.cn%2fsinacn15%2f167%2fw603h364%2f20180926%2f1ca3-hkmwytp2526093.png&ehk=kA8Jar2QM2R6V9lD7F9X6CEjmYiDd6rl7Go3rBaVLa0%3d&risl=&pid=ImgRaw&r=0')">
+            <h3>沙漠</h3>
+        </div>
+        <div class="panel" style="background-image: url('https://n.sinaimg.cn/sinakd20220922s/199/w1080h719/20220922/b64b-e08fbdb1f6f4f912c9d7c6a3494e45f1.jpg')">
+            <h3>极光</h3>
+        </div>
+    </div>
+
+    <script>
+        // 1.获取所有元素
+        const panels = document.querySelectorAll('.panel');
+        // 2. 为每个卡片添加点击事件监听
+        panels.forEach(panels => {
+            panels.addEventListener('click',() => {
+             // 3. 先移除所有卡片的“active”类（确保只有一个卡片被选中）
+             removeActiveClasses();
+            // 4. 为当前点击的卡片添加“active”类
+            panels.classList.add('active');
+            });
+        });
+           // 3. 定义“移除所有卡片active类”的函数     
+           function removeActiveClasses(){
+            panels.forEach(panels => {
+                panels.classList.remove('active');
+            })
+           }
+    </script>
+</body>
+</html>

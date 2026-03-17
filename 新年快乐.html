@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026新年快乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a3a);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4rem;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b, 0 0 60px #ff6b6b;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b, 0 0 60px #ff6b6b;
+            }
+            to {
+                text-shadow: 0 0 30px #ffd93d, 0 0 60px #ffd93d, 0 0 90px #ffd93d;
+            }
+        }
+
+        .countdown-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            display: none;
+        }
+
+        .countdown-number {
+            font-size: 20rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 50px #ff6b6b, 0 0 100px #ff6b6b, 0 0 150px #ff6b6b;
+            animation: numberPop 0.8s ease-out;
+        }
+
+        @keyframes numberPop {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(10deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .message {
+            font-size: 1.5rem;
+            color: #ffd93d;
+            text-shadow: 0 0 10px #ffd93d;
+            margin-top: 20px;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out forwards;
+            animation-delay: 2s;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        #fireworksCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .new-year-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 6rem;
+            font-weight: bold;
+            color: #ffd93d;
+            text-shadow: 0 0 30px #ff6b6b, 0 0 60px #ff6b6b, 0 0 90px #ff6b6b;
+            z-index: 100;
+            display: none;
+            animation: celebrate 2s ease-in-out infinite;
+        }
+
+        @keyframes celebrate {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <canvas id="fireworksCanvas"></canvas>
+    
+    <div class="container">
+        <h1>🎆 2026新年快乐 🎆</h1>
+        <div class="message">点击屏幕发射烟花，享受视觉盛宴！✨</div>
+    </div>
+
+    <div class="countdown-container" id="countdownContainer">
+        <div class="countdown-number" id="countdownNumber">10</div>
+    </div>
+
+    <div class="new-year-message" id="newYearMessage">
+        🎉 新年快乐！🎉
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let fireworks = [];
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Firework {
+            constructor(x, y, targetX, targetY) {
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.speed = 12;
+                this.angle = Math.atan2(targetY - y, targetX - x);
+                this.vx = Math.cos(this.angle) * this.speed;
+                this.vy = Math.sin(this.angle) * this.speed;
+                this.trail = [];
+                this.trailLength = 15;
+                this.colors = ['#ff0000', '#ff4d4d', '#ff8080', '#ffb3b3', '#ffd93d', '#ffeb3b', '#fff59d', '#4caf50', '#8bc34a', '#cddc39', '#2196f3', '#03a9f4', '#00bcd4', '#00e5ff', '#9c27b0', '#e91e63', '#ff5722', '#ff9800', '#ffeb3b', '#8bc34a', '#03a9f4', '#9c27b0'];
+                this.color = this.colors[Math.floor(Math.random() * this.colors.length)];
+            }
+
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                const distance = Math.sqrt(
+                    Math.pow(this.targetX - this.x, 2) + Math.pow(this.targetY - this.y, 2)
+                );
+
+                if (distance < 10) {
+                    this.explode();
+                    return false;
+                }
+                return true;
+            }
+
+            draw() {
+                ctx.save();
+                
+                for (let i = 0; i < this.trail.length; i++) {
+                    const alpha = i / this.trail.length;
+                    ctx.beginPath();
+                    ctx.arc(this.trail[i].x, this.trail[i].y, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = alpha * 0.5;
+                    ctx.fill();
+                }
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.globalAlpha = 1;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                
+                ctx.restore();
+            }
+
+            explode() {
+                const particleCount = 200;
+                const layers = 3;
+                
+                for (let layer = 0; layer < layers; layer++) {
+                    const layerParticles = particleCount / layers;
+                    const baseSpeed = 3 + layer * 2;
+                    
+                    for (let i = 0; i < layerParticles; i++) {
+                        const angle = (Math.PI * 2 / layerParticles) * i + (layer * 0.2);
+                        const speed = baseSpeed + Math.random() * 3;
+                        const color = this.colors[Math.floor(Math.random() * this.colors.length)];
+                        particles.push(new Particle(
+                            this.x,
+                            this.y,
+                            Math.cos(angle) * speed,
+                            Math.sin(angle) * speed,
+                            color,
+                            layer
+                        ));
+                    }
+                }
+
+                for (let i = 0; i < 30; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 8 + 4;
+                    particles.push(new Sparkle(
+                        this.x,
+                        this.y,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed
+                    ));
+                }
+            }
+        }
+
+        class Particle {
+            constructor(x, y, vx, vy, color, layer) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.color = color;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.008;
+                this.gravity = 0.03;
+                this.size = Math.random() * 3 + 2;
+                this.layer = layer;
+                this.friction = 0.99;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.alpha -= this.decay;
+                return this.alpha > 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Sparkle {
+            constructor(x, y, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.03 + 0.02;
+                this.gravity = 0.05;
+                this.size = Math.random() * 2 + 1;
+                this.color = '#ffffff';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.alpha -= this.decay;
+                return this.alpha > 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#ffffff';
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createFirework(x, y) {
+            const startX = Math.random() * canvas.width;
+            const startY = canvas.height;
+            const targetX = x || Math.random() * canvas.width;
+            const targetY = y || Math.random() * (canvas.height * 0.5) + 100;
+            fireworks.push(new Firework(startX, startY, targetX, targetY));
+        }
+
+        function createMultipleFireworks(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    createFirework();
+                }, i * 100);
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 26, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            fireworks = fireworks.filter(firework => {
+                firework.draw();
+                return firework.update();
+            });
+
+            particles = particles.filter(particle => {
+                particle.draw();
+                return particle.update();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
+        let countdownActive = false;
+        let countdownValue = 10;
+
+        function startCountdown() {
+            countdownActive = true;
+            const container = document.getElementById('countdownContainer');
+            const number = document.getElementById('countdownNumber');
+            container.style.display = 'block';
+            
+            function showNumber() {
+                if (countdownValue > 0) {
+                    number.textContent = countdownValue;
+                    number.style.animation = 'none';
+                    number.offsetHeight;
+                    number.style.animation = 'numberPop 0.8s ease-out';
+                    
+                    createMultipleFireworks(3);
+                    
+                    countdownValue--;
+                    setTimeout(showNumber, 1000);
+                } else {
+                    container.style.display = 'none';
+                    showNewYearMessage();
+                }
+            }
+            
+            showNumber();
+        }
+
+        function showNewYearMessage() {
+            const message = document.getElementById('newYearMessage');
+            message.style.display = 'block';
+            
+            function continuousFireworks() {
+                if (countdownActive) {
+                    createMultipleFireworks(5);
+                    setTimeout(continuousFireworks, 500);
+                }
+            }
+            
+            continuousFireworks();
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!countdownActive) {
+                startCountdown();
+            } else {
+                createFirework(e.clientX, e.clientY);
+            }
+        });
+
+        setInterval(() => {
+            if (countdownActive && countdownValue <= 0) {
+                createFirework();
+            }
+        }, 300);
+    </script>
+</body>
+</html>
